@@ -94,7 +94,7 @@ JReleaser's tika-core dependency (3.x) needs Java 11 or later, so run the JRelea
 ## Using Snapshots
 
 If you would like to live on the bleeding edge, you can try running against a snapshot build. Keep in mind that snapshots
-represent the most recent changes on master and may contain bugs.
+represent the most recent changes on main and may contain bugs.
 Snapshots are published automatically after each push to the `main` branch while `build.gradle` has a
 `-SNAPSHOT` version.
 
