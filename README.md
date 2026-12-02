@@ -76,7 +76,7 @@ Common 4.0.2 changes how the client handles bandit failures:
 ## Contributing
 
 You can compile the SDK with JDK 8 or with a newer JDK that the Gradle wrapper supports (Gradle 8.14
-runs on JDK 8 to 24). On JDK 9 or later, the build compiles with `--release 8`, so the classes use only
+runs on JDK 8 to 24). On JDK 10 or later, the build compiles with `--release 8`, so the classes use only
 the Java 8 API. CI tests on Java 8, 11, 17, and 21.
 
 ### Apple M-Series
