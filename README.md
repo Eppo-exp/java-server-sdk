@@ -75,37 +75,26 @@ Common 4.0.2 changes how the client handles bandit failures:
 
 ## Contributing
 
-Java 8 is required to locally compile the SDK.
+You can compile the SDK with JDK 8 or with a newer JDK that the Gradle wrapper supports (Gradle 8.14
+runs on JDK 8 to 24). On JDK 10 or later, the build compiles with `--release 8`, so the classes use only
+the Java 8 API. CI tests on Java 8, 11, 17, and 21.
 
 ### Apple M-Series
 
-Download a `arm64` compatible build: https://www.azul.com/downloads/?version=java-8-lts&architecture=arm-64-bit&package=jdk#zulu
+To test on Java 8, download an `arm64` compatible build: https://www.azul.com/downloads/?version=java-8-lts&architecture=arm-64-bit&package=jdk#zulu
 
 ## Releasing a new version
 
-For publishing a release locally, follow the steps below.
+1. Bump the project version in `build.gradle`.
+2. Publish a GitHub release. The [Publish SDK](.github/workflows/publish-sdk.yml) workflow then runs
+   the tests on JDK 8. Then, on JDK 17, it stages the artifacts and deploys them to Maven Central with JReleaser.
 
-### Prerequisites
-
-1. [Generate a user token](https://central.sonatype.org/publish/generate-token/) on `s01.oss.sonatype.org`;
-2. [Configure a GPG key](https://central.sonatype.org/publish/requirements/gpg/) for signing the artifact. Don't forget to upload it to the key server;
-3. Make sure you have the following vars in your `~/.gradle/gradle.properties` file:
-    1. `ossrhUsername` - User token username for Sonatype generated in step 1
-    2. `ossrhPassword` - User token password for Sonatype generated in step 1
-    3. `signing.keyId` - GPG key ID generated in step 2
-    4. `signing.password` - GPG key password generated in step 2
-    5. `signing.secretKeyRingFile` - Path to GPG key file generated in step 2
-
-Once you have the prerequisites, follow the steps below to release a new version:
-
-1. Bump the project version in `build.gradle`
-2. Run `./gradlew publish`
-3. Follow the steps in [this page](https://central.sonatype.org/publish/release/#credentials) to promote your release
+JReleaser's tika-core dependency (3.x) needs Java 11 or later, so run the JReleaser tasks on JDK 11 or later.
 
 ## Using Snapshots
 
 If you would like to live on the bleeding edge, you can try running against a snapshot build. Keep in mind that snapshots
-represent the most recent changes on master and may contain bugs.
+represent the most recent changes on main and may contain bugs.
 Snapshots are published automatically after each push to the `main` branch while `build.gradle` has a
 `-SNAPSHOT` version.
 
