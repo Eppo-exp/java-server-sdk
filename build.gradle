@@ -2,7 +2,7 @@ buildscript {
   dependencies {
     // jreleaser 1.27.0 pulls older versions with known advisories. Remove once it pulls these.
     constraints {
-      classpath 'com.fasterxml.jackson.core:jackson-databind:2.22.4'
+      classpath 'com.fasterxml.jackson.core:jackson-databind:2.23.0'
       classpath 'org.codehaus.plexus:plexus-utils:3.6.1'
       // tika-core 3.x needs Java 11 or later, so run the JReleaser tasks on JDK 11 or later.
       classpath 'org.apache.tika:tika-core:3.2.2'
@@ -52,7 +52,7 @@ repositories {
 dependencies {
   api 'cloud.eppo:sdk-common-jvm:4.0.6'
 
-  implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.4'
+  implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.0'
   implementation 'org.slf4j:slf4j-api:2.0.20'
   implementation 'org.jetbrains:annotations:26.1.0'
 
