@@ -184,6 +184,8 @@ public class EppoClient extends BaseEppoClient<Configuration, JsonNode> {
 
     /**
      * Registers a callback for when a new configuration is applied to the `EppoClient` instance.
+     * The callback runs asynchronously on a separate thread, so it can start before or after the
+     * configuration load returns. See {@link BaseEppoClient#onConfigurationChange(Consumer)}.
      */
     public Builder onConfigurationChange(Consumer<Configuration> configChangeCallback) {
       this.configChangeCallback = configChangeCallback;

@@ -73,6 +73,19 @@ Common 4.0.2 changes how the client handles bandit failures:
   differ from the value your code receives. With graceful mode disabled, both
   methods throw, as in 5.x.
 
+## Changes in 6.0.1
+
+6.0.1 moves `cloud.eppo:sdk-common-jvm` from 4.0.3 to 4.0.6. Since common 4.0.5,
+`onConfigurationChange` callbacks run asynchronously:
+
+- A callback runs on a separate daemon thread. It can start before or after
+  `buildAndInit()` or `loadConfiguration()` returns. Use the configuration that the
+  callback receives: `getConfiguration()` can already return a newer one.
+- A client runs its callbacks one at a time, in queued order. A slow callback delays
+  the later callbacks of that client, but it does not block configuration updates.
+  When 256 notifications are waiting, the client logs and drops new ones.
+- An exception in a callback does not fail the configuration update.
+
 ## Contributing
 
 You can compile the SDK with JDK 8 or with a newer JDK that the Gradle wrapper supports (Gradle 8.14
