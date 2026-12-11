@@ -50,7 +50,7 @@ repositories {
 }
 
 dependencies {
-  api 'cloud.eppo:sdk-common-jvm:4.0.3'
+  api 'cloud.eppo:sdk-common-jvm:4.0.6'
 
   implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.4'
   implementation 'org.slf4j:slf4j-api:2.0.20'

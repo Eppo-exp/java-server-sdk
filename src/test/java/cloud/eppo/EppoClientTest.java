@@ -27,6 +27,9 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -274,8 +277,8 @@ public class EppoClientTest {
   }
 
   @Test
-  public void testConfigurationChangeListener() {
-    List<Configuration> received = new ArrayList<>();
+  public void testConfigurationChangeListener() throws InterruptedException {
+    BlockingQueue<Configuration> received = new LinkedBlockingQueue<>();
 
     // First response: empty config. Later responses: real config.
     mockServer.stub(
@@ -287,15 +290,30 @@ public class EppoClientTest {
     EppoClient eppoClient =
         EppoClient.builder(DUMMY_FLAG_API_KEY)
             .apiBaseUrl(TEST_HOST)
+            .pollingIntervalMs(0)
             .forceReinitialize(true)
             .onConfigurationChange(received::add)
             .isGracefulMode(false)
             .buildAndInit();
 
-    assertEquals(1, received.size());
+    assertTrue(awaitConfigurationChange(received).isEmpty());
 
     eppoClient.loadConfiguration();
-    assertEquals(2, received.size());
+    assertFalse(awaitConfigurationChange(received).isEmpty());
+
+    // A client runs its callbacks in queued order. An extra notification from the first two loads
+    // would arrive before the notification for this empty configuration.
+    mockServer.stub(".*flag-config/v1/config.*", () -> StubServer.okJson(new String(EMPTY_CONFIG)));
+    eppoClient.loadConfiguration();
+    assertTrue(awaitConfigurationChange(received).isEmpty());
+  }
+
+  // Common 4.0.5 and later run onConfigurationChange callbacks asynchronously.
+  private static Configuration awaitConfigurationChange(BlockingQueue<Configuration> received)
+      throws InterruptedException {
+    Configuration configuration = received.poll(5, TimeUnit.SECONDS);
+    assertNotNull(configuration, "onConfigurationChange did not run within 5 seconds");
+    return configuration;
   }
 
   // The first bandit fetch fails. The flags still apply, bandit flags return the default with
@@ -482,7 +500,7 @@ public class EppoClientTest {
           .getBytes();
 
   @Test
-  public void testNotModifiedDoesNotNotifyConfigurationChange() {
+  public void testNotModifiedDoesNotNotifyConfigurationChange() throws InterruptedException {
     mockServer.resetAll();
     mockServer.stub(
         ".*flag-config/v1/config.*",
@@ -491,7 +509,7 @@ public class EppoClientTest {
         ".*flag-config/v1/config.*",
         StubServer.header("If-None-Match", "v1"),
         () -> StubServer.status(304));
-    List<Configuration> received = new ArrayList<>();
+    BlockingQueue<Configuration> received = new LinkedBlockingQueue<>();
     EppoClient client =
         EppoClient.builder(DUMMY_FLAG_API_KEY)
             .apiBaseUrl(TEST_HOST)
@@ -501,11 +519,17 @@ public class EppoClientTest {
             .isGracefulMode(false)
             .buildAndInit();
     Configuration initial = client.getConfiguration();
+    assertFalse(awaitConfigurationChange(received).isEmpty());
     client.loadConfiguration();
-    assertEquals(1, received.size());
     assertSame(initial, client.getConfiguration());
     assertEquals(
         1, mockServer.count(".*flag-config/v1/config.*", StubServer.header("If-None-Match", "v1")));
+
+    // A client runs its callbacks in queued order. If the 304 had queued a notification, the next
+    // notification would carry the non-empty configuration instead of the empty one.
+    mockServer.stub(".*flag-config/v1/config.*", () -> StubServer.okJson(new String(EMPTY_CONFIG)));
+    client.loadConfiguration();
+    assertTrue(awaitConfigurationChange(received).isEmpty());
   }
 
   @Test
