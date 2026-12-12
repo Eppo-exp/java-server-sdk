@@ -9,7 +9,7 @@
 
 ```groovy
 dependencies {
-  implementation 'cloud.eppo:eppo-server-sdk:6.0.0'
+  implementation 'cloud.eppo:eppo-server-sdk:6.0.1'
 }
 ```
 
