@@ -59,7 +59,7 @@ dependencies {
   // Use the framework version resolved by common so tests match the runtime.
   testImplementation 'cloud.eppo:eppo-sdk-framework::tests'
   testImplementation 'org.slf4j:slf4j-simple:2.0.20'
-  testImplementation platform('org.junit:junit-bom:5.14.4')
+  testImplementation platform('org.junit:junit-bom:5.14.5')
   testImplementation 'org.junit.jupiter:junit-jupiter'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
   testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
