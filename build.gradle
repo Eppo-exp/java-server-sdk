@@ -1,8 +1,7 @@
 buildscript {
   dependencies {
-    // jreleaser 1.27.0 pulls older versions with known advisories. Remove once it pulls these.
+    // jreleaser 1.28.0 pulls older versions with known advisories. Remove once it pulls these.
     constraints {
-      classpath 'com.fasterxml.jackson.core:jackson-databind:2.22.4'
       classpath 'org.codehaus.plexus:plexus-utils:3.6.1'
       // tika-core 3.x needs Java 11 or later, so run the JReleaser tasks on JDK 11 or later.
       classpath 'org.apache.tika:tika-core:3.2.2'
@@ -13,7 +12,7 @@ buildscript {
 plugins {
   id 'java-library'
   id 'maven-publish'
-  id 'org.jreleaser' version '1.27.0'
+  id 'org.jreleaser' version '1.28.0'
   id "com.diffplug.spotless" version "6.13.0"
 }
 
@@ -31,7 +30,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 group = 'cloud.eppo'
-version = '6.0.1'
+version = '6.0.2'
 ext.isReleaseVersion = !version.endsWith("SNAPSHOT")
 
 import org.apache.tools.ant.filters.ReplaceTokens
@@ -52,7 +51,7 @@ repositories {
 dependencies {
   api 'cloud.eppo:sdk-common-jvm:4.0.6'
 
-  implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.4'
+  implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.1'
   implementation 'org.slf4j:slf4j-api:2.0.20'
   implementation 'org.jetbrains:annotations:26.1.0'
 
@@ -67,6 +66,11 @@ dependencies {
   testImplementation 'commons-io:commons-io:2.22.0'
   testImplementation 'org.mockito:mockito-core:4.11.0'
   testImplementation 'com.squareup.okhttp3:okhttp:4.12.0'
+}
+
+// google-java-format pulls an older guava with known advisories.
+configurations.matching { it.name.startsWith('spotless') }.configureEach { formatter ->
+  project.dependencies.constraints.add(formatter.name, 'com.google.guava:guava:33.8.0-jre')
 }
 
 test {
