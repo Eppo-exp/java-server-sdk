@@ -68,6 +68,11 @@ dependencies {
   testImplementation 'com.squareup.okhttp3:okhttp:4.12.0'
 }
 
+// google-java-format pulls an older guava with known advisories.
+configurations.matching { it.name.startsWith('spotless') }.configureEach { formatter ->
+  project.dependencies.constraints.add(formatter.name, 'com.google.guava:guava:33.8.0-jre')
+}
+
 test {
   useJUnitPlatform()
   testLogging {
